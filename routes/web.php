@@ -20,4 +20,8 @@ Route::view('tickets', 'tickets')
     ->middleware(['auth', 'verified'])
     ->name('tickets.index');
 
+Route::view('reports', 'reports')
+    ->middleware(['auth', 'verified'])
+    ->name('reports.index');
+
 require __DIR__.'/settings.php';

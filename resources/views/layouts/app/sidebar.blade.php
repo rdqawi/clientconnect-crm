@@ -27,7 +27,11 @@
                         <flux:sidebar.item icon="ticket" :href="route('tickets.index')" :current="request()->routeIs('tickets.*')" wire:navigate>
                             {{ __('Tickets') }}
                         </flux:sidebar.item>
-                        
+
+                        <flux:sidebar.item icon="document-chart-bar" :href="route('reports.index')" :current="request()->routeIs('reports.*')" wire:navigate>
+                            {{ __('Reports') }}
+                        </flux:sidebar.item>
+
                     </flux:sidebar.group>
             </flux:sidebar.nav>
 
