@@ -23,6 +23,11 @@
                         <flux:sidebar.item icon="chat-bubble-left-right" :href="route('interactions.index')" :current="request()->routeIs('interactions.*')" wire:navigate>
                             {{ __('Interactions') }}
                         </flux:sidebar.item>
+
+                        <flux:sidebar.item icon="ticket" :href="route('tickets.index')" :current="request()->routeIs('tickets.*')" wire:navigate>
+                            {{ __('Tickets') }}
+                        </flux:sidebar.item>
+                        
                     </flux:sidebar.group>
             </flux:sidebar.nav>
 

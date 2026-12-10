@@ -12,8 +12,12 @@ Route::view('customers', 'customers')
     ->middleware(['auth', 'verified'])
     ->name('customers.index');
 
-    Route::view('interactions', 'interactions')
+Route::view('interactions', 'interactions')
     ->middleware(['auth', 'verified'])
     ->name('interactions.index');
-    
+
+Route::view('tickets', 'tickets')
+    ->middleware(['auth', 'verified'])
+    ->name('tickets.index');
+
 require __DIR__.'/settings.php';

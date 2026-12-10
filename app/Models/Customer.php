@@ -17,7 +17,12 @@ class Customer extends Model
     ];
 
     public function interactions(): HasMany
-{
-    return $this->hasMany(Interaction::class);
-}
+    {
+        return $this->hasMany(Interaction::class);
+    }
+
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(Ticket::class);
+    }
 }
