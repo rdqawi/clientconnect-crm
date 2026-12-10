@@ -4,8 +4,16 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
-});
+Route::view('dashboard', 'dashboard')
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
 
+Route::view('customers', 'customers')
+    ->middleware(['auth', 'verified'])
+    ->name('customers.index');
+
+    Route::view('interactions', 'interactions')
+    ->middleware(['auth', 'verified'])
+    ->name('interactions.index');
+    
 require __DIR__.'/settings.php';
