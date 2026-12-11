@@ -11,41 +11,43 @@
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                    <flux:sidebar.group :heading="__('Platform')" class="grid">
-                        <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                            {{ __('Dashboard') }}
-                        </flux:sidebar.item>
+                <flux:sidebar.group :heading="__('Platform')" class="grid">
+                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
+                        {{ __('Dashboard') }}
+                    </flux:sidebar.item>
 
-                        <flux:sidebar.item icon="users" :href="route('customers.index')" :current="request()->routeIs('customers.*')" wire:navigate>
-                            {{ __('Customers') }}
-                        </flux:sidebar.item>
+                    <flux:sidebar.item icon="users" :href="route('customers.index')" :current="request()->routeIs('customers.*')" wire:navigate>
+                        {{ __('Customers') }}
+                    </flux:sidebar.item>
 
-                        <flux:sidebar.item icon="chat-bubble-left-right" :href="route('interactions.index')" :current="request()->routeIs('interactions.*')" wire:navigate>
-                            {{ __('Interactions') }}
-                        </flux:sidebar.item>
+                    <flux:sidebar.item icon="chat-bubble-left-right" :href="route('interactions.index')" :current="request()->routeIs('interactions.*')" wire:navigate>
+                        {{ __('Interactions') }}
+                    </flux:sidebar.item>
 
-                        <flux:sidebar.item icon="ticket" :href="route('tickets.index')" :current="request()->routeIs('tickets.*')" wire:navigate>
-                            {{ __('Tickets') }}
-                        </flux:sidebar.item>
+                    <flux:sidebar.item icon="ticket" :href="route('tickets.index')" :current="request()->routeIs('tickets.*')" wire:navigate>
+                        {{ __('Tickets') }}
+                    </flux:sidebar.item>
+                </flux:sidebar.group>
 
-                        <flux:sidebar.item icon="document-chart-bar" :href="route('reports.index')" :current="request()->routeIs('reports.*')" wire:navigate>
-                            {{ __('Reports') }}
-                        </flux:sidebar.item>
+                {{-- Admin-only section --}}
+                @canany(['view-reports', 'manage-users'])
+                    <flux:sidebar.group :heading="__('Admin')" class="grid">
+                        @can('view-reports')
+                            <flux:sidebar.item icon="document-chart-bar" :href="route('reports.index')" :current="request()->routeIs('reports.*')" wire:navigate>
+                                {{ __('Reports') }}
+                            </flux:sidebar.item>
+                        @endcan
 
+                        @can('manage-users')
+                            <flux:sidebar.item icon="user-group" :href="route('users.index')" :current="request()->routeIs('users.*')" wire:navigate>
+                                {{ __('Users') }}
+                            </flux:sidebar.item>
+                        @endcan
                     </flux:sidebar.group>
+                @endcanany
             </flux:sidebar.nav>
 
             <flux:spacer />
-
-            <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                    {{ __('Repository') }}
-                </flux:sidebar.item>
-
-                <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
-                    {{ __('Documentation') }}
-                </flux:sidebar.item>
-            </flux:sidebar.nav>
 
             <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
         </flux:sidebar>

@@ -16,6 +16,7 @@ use Illuminate\Support\Str;
  * @property int $id
  * @property string $name
  * @property string $email
+ * @property string $role
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
@@ -31,6 +32,12 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    public const ROLES = [
+        'admin' => 'Admin',
+        'user' => 'User',
+        'support' => 'Support',
+    ];
 
     /**
      * Get the attributes that should be cast.
@@ -56,8 +63,22 @@ class User extends Authenticatable
             ? Str::substr($initials, 0, 1).Str::substr($initials, -1)
             : $initials;
     }
+
+    /**
+     * Check whether the user has any of the given roles.
+     */
+    public function hasRole(string ...$roles): bool
+    {
+        return in_array($this->role, $roles, true);
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
     public function assignedTickets(): HasMany
-{
-    return $this->hasMany(Ticket::class, 'assigned_to');
-}
+    {
+        return $this->hasMany(Ticket::class, 'assigned_to');
+    }
 }

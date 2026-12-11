@@ -39,12 +39,15 @@
                 @endforeach
             </flux:select>
 
-            <flux:select wire:model="assigned_to" label="Assign to">
-                <flux:select.option value="">Unassigned</flux:select.option>
-                @foreach ($users as $u)
-                    <flux:select.option value="{{ $u->id }}">{{ $u->name }}</flux:select.option>
-                @endforeach
-            </flux:select>
+            {{-- Only admin and support can assign tickets --}}
+            @can('manage-tickets')
+                <flux:select wire:model="assigned_to" label="Assign to">
+                    <flux:select.option value="">Unassigned</flux:select.option>
+                    @foreach ($users as $u)
+                        <flux:select.option value="{{ $u->id }}">{{ $u->name }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+            @endcan
 
             <div class="md:col-span-2">
                 <flux:input wire:model="title" label="Title" />
@@ -54,11 +57,14 @@
                 <flux:textarea wire:model="description" label="Description" rows="4" />
             </div>
 
-            <flux:select wire:model="status" label="Status">
-                @foreach ($statuses as $value => $label)
-                    <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
-                @endforeach
-            </flux:select>
+            {{-- Only admin and support can change status --}}
+            @can('manage-tickets')
+                <flux:select wire:model="status" label="Status">
+                    @foreach ($statuses as $value => $label)
+                        <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+            @endcan
 
             <flux:select wire:model="priority" label="Priority">
                 @foreach ($priorities as $value => $label)
@@ -150,13 +156,16 @@
                         <td class="whitespace-nowrap px-4 py-3">{{ $ticket->created_at->format('d M Y, h:i A') }}</td>
                         <td class="px-4 py-3 text-right">
                             <div class="flex justify-end gap-2">
-                                <flux:button size="sm" wire:click="edit({{ $ticket->id }})">Edit</flux:button>
-                                <flux:button
-                                    size="sm"
-                                    variant="danger"
-                                    wire:click="delete({{ $ticket->id }})"
-                                    wire:confirm="Delete ticket #{{ $ticket->id }}?"
-                                >Delete</flux:button>
+                                {{-- Only admin and support can edit or delete --}}
+                                @can('manage-tickets')
+                                    <flux:button size="sm" wire:click="edit({{ $ticket->id }})">Edit</flux:button>
+                                    <flux:button
+                                        size="sm"
+                                        variant="danger"
+                                        wire:click="delete({{ $ticket->id }})"
+                                        wire:confirm="Delete ticket #{{ $ticket->id }}?"
+                                    >Delete</flux:button>
+                                @endcan
                             </div>
                         </td>
                     </tr>

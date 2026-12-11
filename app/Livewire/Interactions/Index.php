@@ -4,6 +4,7 @@ namespace App\Livewire\Interactions;
 
 use App\Models\Customer;
 use App\Models\Interaction;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -61,6 +62,8 @@ class Index extends Component
 
     public function create(): void
     {
+        Gate::authorize('manage-interactions');
+
         $this->resetForm();
         $this->customer_id = $this->customer; // pre-select if filtered
         $this->interacted_at = now()->format('Y-m-d\TH:i');
@@ -69,6 +72,8 @@ class Index extends Component
 
     public function edit(int $id): void
     {
+        Gate::authorize('manage-interactions');
+
         $interaction = Interaction::findOrFail($id);
 
         $this->resetValidation();
@@ -83,6 +88,8 @@ class Index extends Component
 
     public function save(): void
     {
+        Gate::authorize('manage-interactions');
+
         $data = $this->validate();
         $data['follow_up_date'] = $data['follow_up_date'] ?: null;
 
@@ -100,12 +107,16 @@ class Index extends Component
 
     public function markFollowUpDone(int $id): void
     {
+        Gate::authorize('manage-interactions');
+
         Interaction::findOrFail($id)->update(['follow_up_done' => true]);
         session()->flash('status', 'Follow-up marked as done.');
     }
 
     public function delete(int $id): void
     {
+        Gate::authorize('manage-interactions');
+
         Interaction::findOrFail($id)->delete();
         session()->flash('status', 'Interaction deleted.');
     }

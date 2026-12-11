@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureGates();
     }
 
     /**
@@ -46,5 +49,22 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Define role-based permissions.
+     *
+     * Admin:   everything, including user management, sensitive data and reports.
+     * User:    manages customers and interactions, can create tickets.
+     * Support: manages tickets, view-only for customers and interactions.
+     */
+    protected function configureGates(): void
+    {
+        Gate::define('manage-users', fn (User $user) => $user->isAdmin());
+        Gate::define('view-sensitive-data', fn (User $user) => $user->isAdmin());
+        Gate::define('view-reports', fn (User $user) => $user->isAdmin());
+        Gate::define('manage-customers', fn (User $user) => $user->hasRole('admin', 'user'));
+        Gate::define('manage-interactions', fn (User $user) => $user->hasRole('admin', 'user'));
+        Gate::define('manage-tickets', fn (User $user) => $user->hasRole('admin', 'support'));
     }
 }

@@ -103,16 +103,18 @@
                         <td class="px-4 py-3">{{ $interaction->user?->name ?? '—' }}</td>
                         <td class="px-4 py-3 text-right">
                             <div class="flex justify-end gap-2">
-                                @if ($interaction->follow_up_date && ! $interaction->follow_up_done)
-                                    <flux:button size="sm" wire:click="markFollowUpDone({{ $interaction->id }})">Mark done</flux:button>
-                                @endif
-                                <flux:button size="sm" wire:click="edit({{ $interaction->id }})">Edit</flux:button>
-                                <flux:button
-                                    size="sm"
-                                    variant="danger"
-                                    wire:click="delete({{ $interaction->id }})"
-                                    wire:confirm="Delete this interaction?"
-                                >Delete</flux:button>
+                                @can('manage-interactions')
+                                    @if ($interaction->follow_up_date && ! $interaction->follow_up_done)
+                                        <flux:button size="sm" wire:click="markFollowUpDone({{ $interaction->id }})">Mark done</flux:button>
+                                    @endif
+                                    <flux:button size="sm" wire:click="edit({{ $interaction->id }})">Edit</flux:button>
+                                    <flux:button
+                                        size="sm"
+                                        variant="danger"
+                                        wire:click="delete({{ $interaction->id }})"
+                                        wire:confirm="Delete this interaction?"
+                                    >Delete</flux:button>
+                                @endcan
                             </div>
                         </td>
                     </tr>

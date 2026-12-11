@@ -9,6 +9,7 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Illuminate\Support\Facades\Gate;
 
 class Index extends Component
 {
@@ -94,8 +95,18 @@ class Index extends Component
 
     public function save(): void
     {
+        if ($this->editingId) {
+            Gate::authorize('manage-tickets');
+        }
+
         $data = $this->validate();
         $data['assigned_to'] = $data['assigned_to'] ?: null;
+
+        // Only admin/support can set status and assignee.
+        if (Gate::denies('manage-tickets')) {
+            $data['status'] = 'open';
+            $data['assigned_to'] = null;
+        }
 
         if ($this->editingId) {
             Ticket::findOrFail($this->editingId)->update($data);

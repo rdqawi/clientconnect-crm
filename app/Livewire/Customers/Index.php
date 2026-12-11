@@ -3,6 +3,7 @@
 namespace App\Livewire\Customers;
 
 use App\Models\Customer;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -28,10 +29,16 @@ class Index extends Component
 
     protected function rules(): array
     {
+        // Non-admins can enter an ID number for a new customer,
+        // but can't view or change it afterwards.
+        $idNumberRules = $this->editingId && Gate::denies('view-sensitive-data')
+            ? ['exclude']
+            : ['required', 'string', 'max:50', Rule::unique('customers', 'id_number')->ignore($this->editingId)];
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('customers', 'email')->ignore($this->editingId)],
-            'id_number' => ['required', 'string', 'max:50', Rule::unique('customers', 'id_number')->ignore($this->editingId)],
+            'id_number' => $idNumberRules,
             'phone' => ['required', 'string', 'max:20'],
             'address' => ['required', 'string'],
             'notes' => ['nullable', 'string'],
@@ -45,19 +52,23 @@ class Index extends Component
 
     public function create(): void
     {
+        Gate::authorize('manage-customers');
+
         $this->resetForm();
         $this->showForm = true;
     }
 
     public function edit(int $id): void
     {
+        Gate::authorize('manage-customers');
+
         $customer = Customer::findOrFail($id);
 
         $this->resetValidation();
         $this->editingId = $customer->id;
         $this->name = $customer->name;
         $this->email = $customer->email;
-        $this->id_number = $customer->id_number;
+        $this->id_number = Gate::allows('view-sensitive-data') ? $customer->id_number : '';
         $this->phone = $customer->phone;
         $this->address = $customer->address;
         $this->notes = $customer->notes ?? '';
@@ -66,6 +77,8 @@ class Index extends Component
 
     public function save(): void
     {
+        Gate::authorize('manage-customers');
+
         $data = $this->validate();
 
         if ($this->editingId) {
@@ -81,6 +94,8 @@ class Index extends Component
 
     public function delete(int $id): void
     {
+        Gate::authorize('manage-customers');
+
         Customer::findOrFail($id)->delete();
         session()->flash('status', 'Customer deleted.');
     }
@@ -98,13 +113,15 @@ class Index extends Component
 
     public function render()
     {
+        $canSeeSensitive = Gate::allows('view-sensitive-data');
+
         $customers = Customer::query()
-            ->when($this->search, function ($query) {
-                $query->where(function ($q) {
+            ->when($this->search, function ($query) use ($canSeeSensitive) {
+                $query->where(function ($q) use ($canSeeSensitive) {
                     $q->where('name', 'like', "%{$this->search}%")
                       ->orWhere('email', 'like', "%{$this->search}%")
-                      ->orWhere('id_number', 'like', "%{$this->search}%")
-                      ->orWhere('phone', 'like', "%{$this->search}%");
+                      ->orWhere('phone', 'like', "%{$this->search}%")
+                      ->when($canSeeSensitive, fn ($q) => $q->orWhere('id_number', 'like', "%{$this->search}%"));
                 });
             })
             ->latest()

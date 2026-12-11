@@ -2,7 +2,9 @@
     {{-- Header --}}
     <div class="flex items-center justify-between">
         <flux:heading size="xl">Customers</flux:heading>
-        <flux:button variant="primary" icon="plus" wire:click="create">Add customer</flux:button>
+        @can('manage-customers')
+            <flux:button variant="primary" icon="plus" wire:click="create">Add customer</flux:button>
+        @endcan
     </div>
 
     {{-- Success message --}}
@@ -21,7 +23,11 @@
 
             <flux:input wire:model="name" label="Name" />
             <flux:input wire:model="email" type="email" label="Email" />
-            <flux:input wire:model="id_number" label="ID number" />
+
+            @if (! $editingId || auth()->user()->can('view-sensitive-data'))
+                <flux:input wire:model="id_number" label="ID number" />
+            @endif
+
             <flux:input wire:model="phone" label="Phone number" />
 
             <div class="md:col-span-2">
@@ -44,7 +50,7 @@
     <flux:input
         wire:model.live.debounce.300ms="search"
         icon="magnifying-glass"
-        placeholder="Search by name, email, ID number or phone"
+        placeholder="Search customers"
     />
 
     {{-- Customer table --}}
@@ -64,25 +70,33 @@
                     <tr wire:key="customer-{{ $customer->id }}">
                         <td class="px-4 py-3 font-medium">{{ $customer->name }}</td>
                         <td class="px-4 py-3">{{ $customer->email }}</td>
-                        <td class="px-4 py-3">{{ $customer->id_number }}</td>
+                        <td class="px-4 py-3 font-mono">
+                            @can('view-sensitive-data')
+                                {{ $customer->id_number }}
+                            @else
+                                {{ \Illuminate\Support\Str::mask($customer->id_number, '*', 0, -4) }}
+                            @endcan
+                        </td>
                         <td class="px-4 py-3">{{ $customer->phone }}</td>
                         <td class="px-4 py-3 text-right">
                             <div class="flex justify-end gap-2">
                                 <flux:button size="sm" :href="route('interactions.index', ['customer' => $customer->id])" wire:navigate>History</flux:button>
-                                <flux:button size="sm" wire:click="edit({{ $customer->id }})">Edit</flux:button>
-                                <flux:button
-                                    size="sm"
-                                    variant="danger"
-                                    wire:click="delete({{ $customer->id }})"
-                                    wire:confirm="Delete {{ $customer->name }}? This cannot be undone."
-                                >Delete</flux:button>
+                                @can('manage-customers')
+                                    <flux:button size="sm" wire:click="edit({{ $customer->id }})">Edit</flux:button>
+                                    <flux:button
+                                        size="sm"
+                                        variant="danger"
+                                        wire:click="delete({{ $customer->id }})"
+                                        wire:confirm="Delete {{ $customer->name }}? This cannot be undone."
+                                    >Delete</flux:button>
+                                @endcan
                             </div>
                         </td>
                     </tr>
                 @empty
                     <tr>
                         <td colspan="5" class="px-4 py-8 text-center text-neutral-500">
-                            {{ $search ? 'No customers match your search.' : 'No customers yet. Click "Add customer" to create one.' }}
+                            {{ $search ? 'No customers match your search.' : 'No customers yet.' }}
                         </td>
                     </tr>
                 @endforelse
